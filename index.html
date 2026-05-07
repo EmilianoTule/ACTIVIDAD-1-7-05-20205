@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Encuesta de Salud</title>
+
+  <style>
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    body{
+      min-height:100vh;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      background: linear-gradient(135deg, #87ceeb, #38bdf8, #0ea5e9);
+      padding:20px;
+    }
+
+    .contenedor{
+      width:100%;
+      max-width:530px;
+      background: rgba(255,255,255,0.18);
+      border:1px solid rgba(255,255,255,0.3);
+      backdrop-filter: blur(14px);
+      border-radius:28px;
+      padding:35px;
+      box-shadow:0 10px 35px rgba(0,0,0,0.25);
+      color:white;
+    }
+
+    .pantallita{
+      width:100%;
+      height:14px;
+      background:#e0f7ff;
+      border-radius:20px;
+      margin-bottom:25px;
+      box-shadow:0 0 18px #ffffff;
+    }
+
+    h1{
+      text-align:center;
+      margin-bottom:10px;
+      font-size:32px;
+    }
+
+    p{
+      text-align:center;
+      margin-bottom:28px;
+      color:#effcff;
+      font-size:14px;
+    }
+
+    form{
+      display:flex;
+      flex-direction:column;
+      gap:20px;
+    }
+
+    .grupo{
+      display:flex;
+      flex-direction:column;
+    }
+
+    label{
+      margin-bottom:8px;
+      font-weight:bold;
+      color:#ffffff;
+    }
+
+    input,
+    select{
+      padding:14px;
+      border:none;
+      border-radius:16px;
+      outline:none;
+      font-size:15px;
+      background: rgba(255,255,255,0.95);
+      color:#0f172a;
+    }
+
+    input[type="range"]{
+      padding:0;
+      accent-color:#0ea5e9;
+      cursor:pointer;
+    }
+
+    .valor-range{
+      margin-top:8px;
+      text-align:center;
+      color:#f0f9ff;
+      font-size:15px;
+    }
+
+    button{
+      margin-top:10px;
+      padding:15px;
+      border:none;
+      border-radius:16px;
+      background:#0284c7;
+      color:white;
+      font-size:16px;
+      font-weight:bold;
+      cursor:pointer;
+      transition:0.3s;
+      box-shadow:0 6px 18px rgba(2,132,199,0.45);
+    }
+
+    button:hover{
+      background:#0369a1;
+      transform:translateY(-2px);
+    }
+
+    .resultado{
+      margin-top:25px;
+      background: rgba(255,255,255,0.14);
+      border-radius:18px;
+      padding:18px;
+      display:none;
+      line-height:1.8;
+      color:#ffffff;
+    }
+
+    @media(max-width:600px){
+      .contenedor{
+        padding:25px;
+      }
+
+      h1{
+        font-size:27px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="contenedor">
+
+    <div class="pantallita"></div>
+
+    <h1>Encuesta de Salud</h1>
+    <p>Completa correctamente los siguientes datos.</p>
+
+    <form id="formSalud">
+
+      <div class="grupo">
+        <label>Edad</label>
+        <input 
+          type="number"
+          id="edad"
+          min="1"
+          max="120"
+          required
+          placeholder="Ingresa tu edad">
+      </div>
+
+      <div class="grupo">
+        <label>Peso (kg)</label>
+        <input 
+          type="number"
+          id="peso"
+          min="20"
+          max="300"
+          required
+          placeholder="Ejemplo: 65">
+      </div>
+
+      <div class="grupo">
+        <label>Horas de sueño</label>
+        <input 
+          type="number"
+          id="sueno"
+          min="1"
+          max="24"
+          required
+          placeholder="Ejemplo: 8">
+      </div>
+
+      <div class="grupo">
+        <label>Código Postal</label>
+        <input 
+          type="text"
+          id="cp"
+          required
+          pattern="[0-9]{5}"
+          maxlength="5"
+          placeholder="Escribe 5 números">
+      </div>
+
+      <div class="grupo">
+        <label>Nivel de dolor</label>
+
+        <input 
+          type="range"
+          id="dolor"
+          min="0"
+          max="10"
+          value="5">
+
+        <div class="valor-range">
+          Nivel actual: <span id="valorDolor">5</span>
+        </div>
+      </div>
+
+      <div class="grupo">
+        <label>Tipo de sangre</label>
+
+        <select id="sangre" required>
+          <option value="">Selecciona una opción</option>
+          <option>A+</option>
+          <option>A-</option>
+          <option>B+</option>
+          <option>B-</option>
+          <option>AB+</option>
+          <option>AB-</option>
+          <option>O+</option>
+          <option>O-</option>
+        </select>
+      </div>
+
+      <button type="submit">Enviar encuesta</button>
+
+    </form>
+
+    <div class="resultado" id="resultado"></div>
+
+  </div>
+
+  <script>
+    const rangoDolor = document.getElementById("dolor");
+    const valorDolor = document.getElementById("valorDolor");
+    const formulario = document.getElementById("formSalud");
+    const resultado = document.getElementById("resultado");
+
+    rangoDolor.addEventListener("input", () => {
+      valorDolor.textContent = rangoDolor.value;
+    });
+
+    formulario.addEventListener("submit", (e) => {
+      e.preventDefault();
+
+      if(!formulario.checkValidity()){
+        formulario.reportValidity();
+        return;
+      }
+
+      const edad = document.getElementById("edad").value;
+      const peso = document.getElementById("peso").value;
+      const sueno = document.getElementById("sueno").value;
+      const cp = document.getElementById("cp").value;
+      const dolor = document.getElementById("dolor").value;
+      const sangre = document.getElementById("sangre").value;
+
+      resultado.style.display = "block";
+
+      resultado.innerHTML = `
+        <h3>Datos registrados</h3>
+        <br>
+
+        <strong>Edad:</strong> ${edad} años <br>
+        <strong>Peso:</strong> ${peso} kg <br>
+        <strong>Horas de sueño:</strong> ${sueno} horas <br>
+        <strong>Código Postal:</strong> ${cp} <br>
+        <strong>Nivel de dolor:</strong> ${dolor}/10 <br>
+        <strong>Tipo de sangre:</strong> ${sangre}
+      `;
+
+      formulario.reset();
+      valorDolor.textContent = "5";
+    });
+  </script>
+
+</body>
+</html>
